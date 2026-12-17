@@ -1,0 +1,1777 @@
+{
+  "name": "Bubba real-time edge vision benchmark",
+  "date_local": "2026-12-16",
+  "timezone": "America/Los_Angeles",
+  "environment": {
+    "script_sha256": "2d2ab1f5c5beea17d0f2ef8ba28db9e9d49d8536f62e1235025b889a8c1144c6",
+    "metrics_sha256": "efb35b5af994e0767899c27ee2627deed2891b2a35479624335d7b4818b99f70",
+    "packages": {
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "numpy": "1.26.4",
+      "opencv-python": "4.11.0.86",
+      "pycocotools": "2.0.11",
+      "ultralytics": "8.4.244",
+      "open-clip-torch": "4.3.0",
+      "clip": "1.0",
+      "safetensors": "0.8.0"
+    },
+    "python": "3.11.17",
+    "cuda": "13.2",
+    "cudnn": 92600,
+    "gpu": "NVIDIA GeForce RTX 3080",
+    "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
+    "host": "ls-dev",
+    "kernel": "7.0.0-48-generic",
+    "driver": "595.112.07",
+    "gpu_memory_MiB": 10240,
+    "device": "single desktop GPU and host CPU",
+    "torch_intraop_threads": 8,
+    "torch_interop_threads": 1,
+    "timing_cpu_affinity": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "splits": {
+    "real_test_v2_clean": {
+      "images": 79,
+      "boxes": 371,
+      "empty": 19,
+      "annotations_sha256": "7a0f9c810710771f5bae46ac430a44e213a187adf5af384149d4f027724b1d11",
+      "ordered_hashes_sha256": "11ad0005cec17bcd36b5335af02ead2ea864363e08553dcfe24ff5a47007de32",
+      "boxes_by_class": {
+        "barbell_endcap": 37,
+        "barbell_shaft": 33,
+        "dumbbell": 35,
+        "kettlebell": 9,
+        "bench": 22,
+        "pull_up_bar": 27,
+        "cable_handle": 13,
+        "plate": 195
+      }
+    },
+    "real_test": {
+      "images": 18,
+      "boxes": 31,
+      "empty": 5,
+      "annotations_sha256": "c41216127d96725868ae026614cf9c1f9e85ebd4b279053c38038ef20f13539a",
+      "ordered_hashes_sha256": "714f2d57c42cc9e635f11d38b2a953d3b24b04b9c08ac976045b8c9deaf60cbe",
+      "boxes_by_class": {
+        "barbell_endcap": 3,
+        "barbell_shaft": 5,
+        "dumbbell": 7,
+        "kettlebell": 1,
+        "bench": 3,
+        "pull_up_bar": 3,
+        "cable_handle": 1,
+        "plate": 8
+      }
+    },
+    "instances_test": {
+      "images": 397,
+      "boxes": 1490,
+      "empty": 67,
+      "annotations_sha256": "0b057da3aeb5307c2a9bc53bebfe96bd1052f0bc19724b2fdad89ba35b1970bf",
+      "ordered_hashes_sha256": "d70d83737c76fce71a68a551d29e984b21ab7c11aa418f31329741ccc2cff241",
+      "boxes_by_class": {
+        "barbell_endcap": 145,
+        "barbell_shaft": 132,
+        "dumbbell": 132,
+        "kettlebell": 33,
+        "bench": 65,
+        "pull_up_bar": 33,
+        "cable_handle": 33,
+        "plate": 917
+      }
+    }
+  },
+  "split_labels": {
+    "real_test_v2_clean": "Real v2",
+    "real_test": "Legacy real",
+    "instances_test": "Blender v2"
+  },
+  "class_names_by_id": [
+    "barbell_endcap",
+    "barbell_shaft",
+    "dumbbell",
+    "kettlebell",
+    "bench",
+    "pull_up_bar",
+    "cable_handle",
+    "plate"
+  ],
+  "prompt_sets": {
+    "simple": [
+      "barbell end cap",
+      "barbell shaft",
+      "dumbbell",
+      "kettlebell",
+      "weight bench",
+      "pull-up bar",
+      "cable handle",
+      "weight plate"
+    ],
+    "descriptive": [
+      "round barbell end cap",
+      "metal barbell shaft bar",
+      "dumbbell",
+      "kettlebell",
+      "weightlifting gym bench",
+      "pull up bar",
+      "gym cable handle",
+      "weight bumper plate"
+    ],
+    "calibrated": [
+      "round barbell end cap",
+      "long metal weightlifting bar",
+      "hex dumbbell",
+      "a kettlebell with a handle",
+      "a gym workout bench",
+      "horizontal overhead pullup bar",
+      "a gym cable handle",
+      "a bumper plate"
+    ],
+    "presence": [
+      "photo of gym weightlifting equipment",
+      "empty room or person without gym weights"
+    ]
+  },
+  "protocol": {
+    "data": "All three complete test splits. One full frame per input, no ROI, augmentations or tuning of thresholds. Dataset and image-order hashes matched the locked export. No images or predictions saved. Inference ran in a network namespace with loopback only.",
+    "accuracy": "CUDA FP32 on ls-dev. Deterministic cuDNN, no TF32. Native model preprocessing and scoring, shared postprocessing and metrics from export-v2/train_yolox_v2_640_cuda.py. Scores are unit fractions, including FP rates. All 8 categories have ground truth in each split.",
+    "preprocessing": {
+      "bubba": "640 BGR 0-255, resize long edge, integer truncation and bottom/right padding 114. Locked forward and CPU decode.",
+      "ultralytics": "640 RGB /255, centered square LetterBox, pad 114, no automatic stride rectangle. Offset removed before common filtering. YOLOE runs the official segmentation checkpoint with box output only for scoring.",
+      "owl": "Native 960 RGB, area resize, pad bottom/right 0.5, supplied mean/std. Local owl.py vision and text operations adapted for batched FP32 with calibrated query indices from real_train. Original pilot filtering and class thresholds bypassed.",
+      "clip": "OpenCLIP ViT-B-32-quickgelu, strict load of OpenAI weights, RGB bicubic longest-side resize to 224, centered padding in CLIP mean color (123,117,104), CLIP normalization."
+    },
+    "scores": "One best mapped class per anchor. YOLOX uses objectness times maximum class probability. Ultralytics and OWLv2 use their decoded class probabilities. For fixed vocabularies take the maximum among relevant labels only and merge bench aliases by maximum before suppression. The native-argmax check requires a relevant label to beat all other source labels first.",
+    "min_confidence": 0.001,
+    "class_aware_nms_iou": 0.45,
+    "top_k_per_image": 24,
+    "geometry": "In unpadded input coordinates require center inside frame and sizes in [0.003, 1.5] times the corresponding dimension. Clip before NMS and scale boxes back to original pixels.",
+    "evaluator": "pycocotools COCOeval bbox, area all, 101 recall points, standard maxDets 100 after a global cap of 24. AP50 per class and macro mAP50 use IoU 0.50. mAP50_95 averages IoUs 0.50 to 0.95 at 0.05 intervals.",
+    "empty_frames": "fp45 and fp30 are fractions of zero-box frames with at least one retained detection scoring >= 0.45 and >= 0.30. Both affected-frame counts and box totals are included. Classifier presence errors are separate.",
+    "prompt_selection": "Two prespecified runs for each of YOLO-World and YOLOE. Report the higher mAP50 on each split as an optimistic test-selected comparison, with all other metrics for that split taken from the same run. Both fixed runs are included. Timing uses the real v2 winner.",
+    "presence": "Any annotated box defines a positive. Compare two normalized text features with the normalized image embedding using the learned logit scale and two-way softmax. Threshold >= 0.5 for accuracy and positive-class F1. AUROC uses pairwise rankings with half credit for ties. No boxes, zero localization by convention and no detector FP rate.",
+    "timing": "PyTorch eager, eval, no gradients, channels-last, batch 1. Use first 20 predecoded Blender test frames for warmup, next 100 for timing. OWLv2 CPU uses the last 2 warmup frames and the first 5 timed frames. Sequential, same host, 8 CPU threads on 8 physical cores. Each frame measured with perf_counter_ns and CUDA synchronization before and after forward. FP32 primary. GPU FP16 timing is supplemental, not scored. Text embeddings cached.",
+    "model_ms": "Forward with device-resident, preprocessed tensor through decoded prediction tensor, or two-way presence probability. Excludes host transfers, class mapping and NMS.",
+    "pipeline_ms": "Predecoded BGR through preprocessing, transfer, model, mapping, return to CPU, box filtering, NMS and rescaling or classification. Excludes storage I/O, image decoding, text encoding, loading and display.",
+    "sizes": "Decimal MB of original serialized checkpoint. Parameter counts are unfused, all weights, including joint text towers where present. Standalone prompt encoders for YOLO-World and YOLOE are listed separately and excluded from detector totals. Precision and serialization vary."
+  },
+  "models": {
+    "bubba": {
+      "name": "Bubba YOLOX-Tiny",
+      "filename": "best.pth",
+      "sha256": "201c0ba074dbcd27ce997f768cea86095d0c24a4cd5e9d58ad369f7ea65deb3b",
+      "size_bytes": 20332199,
+      "size_MB": 20.332199,
+      "parameters": 5034903,
+      "license": "Apache-2.0",
+      "input_side": 640,
+      "source": "local export-v2/best.pth",
+      "architecture": "YOLOX-Tiny",
+      "yolox_commit": "6ddff4824372906469a7fae2dc3206c7aa4bbaee",
+      "model_id": "bubba-gym-det",
+      "results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.13962209407753962,
+            "barbell_shaft": 0.39567467407721585,
+            "dumbbell": 0.5026538261113561,
+            "kettlebell": 0.0,
+            "bench": 0.7799972961167659,
+            "pull_up_bar": 0.07865786578657866,
+            "cable_handle": 0.0,
+            "plate": 0.3310130469272707
+          },
+          "mAP50": 0.2784523503870909,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.13548336359687585
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.2772277227722773,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.2524752475247525,
+            "kettlebell": 0.3333333333333334,
+            "bench": 0.9158415841584159,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.742079207920792
+          },
+          "mAP50": 0.3151196369636964,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.21133457095709574
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.6346451485056295,
+            "barbell_shaft": 0.9674999817559499,
+            "dumbbell": 0.9900990099009901,
+            "kettlebell": 1.0,
+            "bench": 0.9782989847897834,
+            "pull_up_bar": 0.92506024796028,
+            "cable_handle": 1.0,
+            "plate": 0.8046680288753567
+          },
+          "mAP50": 0.9125339252234987,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.7263502706467619
+        }
+      },
+      "exact_match": {
+        "real_test_v2_clean": {
+          "all_metrics": true,
+          "serialized_detections": true,
+          "recorded_mAP50": 0.2784523503870909
+        },
+        "real_test": {
+          "all_metrics": true,
+          "serialized_detections": true,
+          "recorded_mAP50": 0.3151196369636964
+        },
+        "instances_test": {
+          "all_metrics": true,
+          "serialized_detections": true,
+          "recorded_mAP50": 0.9125339252234987
+        }
+      },
+      "accuracy_batch": 16,
+      "latency": {
+        "prompt_set": null,
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 5.7394005,
+            "mean_ms": 5.884235659999999,
+            "p90_ms": 6.2343380999999995,
+            "p95_ms": 6.42250245,
+            "min_ms": 5.616945,
+            "max_ms": 9.460465
+          },
+          "pipeline": {
+            "median_ms": 8.135367,
+            "mean_ms": 8.69849647,
+            "p90_ms": 9.199983200000009,
+            "p95_ms": 11.963672050000001,
+            "min_ms": 7.839411,
+            "max_ms": 23.455432
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 40.067407,
+            "mean_ms": 40.1062666,
+            "p90_ms": 44.371828,
+            "p95_ms": 45.35907005,
+            "min_ms": 32.151306,
+            "max_ms": 47.147366
+          },
+          "pipeline": {
+            "median_ms": 40.8117135,
+            "mean_ms": 40.89483831,
+            "p90_ms": 45.214894,
+            "p95_ms": 46.27865705,
+            "min_ms": 32.885598,
+            "max_ms": 48.197399
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 5.754970500000001,
+            "mean_ms": 5.899212929999999,
+            "p90_ms": 6.140118,
+            "p95_ms": 6.193065000000001,
+            "min_ms": 5.644325,
+            "max_ms": 6.689868
+          },
+          "pipeline": {
+            "median_ms": 6.734188,
+            "mean_ms": 6.9425532,
+            "p90_ms": 7.1144699000000005,
+            "p95_ms": 7.3567680499999994,
+            "min_ms": 6.515007,
+            "max_ms": 11.07137
+          }
+        }
+      }
+    },
+    "world": {
+      "name": "YOLO-World v2-S",
+      "filename": "yolov8s-worldv2.pt",
+      "sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+      "size_bytes": 25923032,
+      "size_MB": 25.923032,
+      "parameters": 12759880,
+      "license": "AGPL-3.0",
+      "input_side": 640,
+      "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-worldv2.pt",
+      "offline_text_encoder": {
+        "filename": "ViT-B-32.pt",
+        "sha256": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af",
+        "size_bytes": 353976522,
+        "source": "https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt"
+      },
+      "results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.002284843869002285,
+            "kettlebell": 0.01263384256977734,
+            "bench": 0.4992539102709115,
+            "pull_up_bar": 0.0013881632140337577,
+            "cable_handle": 0.0,
+            "plate": 0.034653465346534656
+          },
+          "mAP50": 0.06877677815878244,
+          "fp45": 0.05263157894736842,
+          "negative_images_with_detections_45": 1,
+          "negative_detections_45": 1,
+          "fp30": 0.05263157894736842,
+          "negative_images_with_detections_30": 1,
+          "negative_detections_30": 1,
+          "mAP50_95": 0.02801226905201834
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.033663366336633666,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.5243988684582744,
+            "kettlebell": 0.1666666666666667,
+            "bench": 0.7643564356435644,
+            "pull_up_bar": 0.022890750613522894,
+            "cable_handle": 0.0,
+            "plate": 0.06435643564356436
+          },
+          "mAP50": 0.1970415654202783,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.14706832771189207
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.00017005517345627694,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.011662199083758141,
+            "kettlebell": 0.277171240887027,
+            "bench": 0.5401519984386952,
+            "pull_up_bar": 0.004280022161712335,
+            "cable_handle": 0.00045521793558666213,
+            "plate": 0.026964398567516326
+          },
+          "mAP50": 0.107606891530969,
+          "fp45": 0.16417910447761194,
+          "negative_images_with_detections_45": 11,
+          "negative_detections_45": 11,
+          "fp30": 0.31343283582089554,
+          "negative_images_with_detections_30": 21,
+          "negative_detections_30": 28,
+          "mAP50_95": 0.07562187653822094
+        }
+      },
+      "accuracy_batch": 16,
+      "selected_prompt_by_split": {
+        "real_test_v2_clean": "descriptive",
+        "real_test": "simple",
+        "instances_test": "descriptive"
+      },
+      "fixed_prompt_results": {
+        "simple": {
+          "real_test_v2_clean": {
+            "images": 79,
+            "boxes": 371,
+            "negative_images": 19,
+            "AP50": {
+              "barbell_endcap": 0.0,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.006253256904637832,
+              "kettlebell": 0.009489562016104472,
+              "bench": 0.39086750058045977,
+              "pull_up_bar": 0.011894456956660053,
+              "cable_handle": 0.0,
+              "plate": 0.017326732673267325
+            },
+            "mAP50": 0.05447893864139118,
+            "fp45": 0.05263157894736842,
+            "negative_images_with_detections_45": 1,
+            "negative_detections_45": 1,
+            "fp30": 0.05263157894736842,
+            "negative_images_with_detections_30": 1,
+            "negative_detections_30": 1,
+            "mAP50_95": 0.02432633431231745
+          },
+          "real_test": {
+            "images": 18,
+            "boxes": 31,
+            "negative_images": 5,
+            "AP50": {
+              "barbell_endcap": 0.033663366336633666,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.5243988684582744,
+              "kettlebell": 0.1666666666666667,
+              "bench": 0.7643564356435644,
+              "pull_up_bar": 0.022890750613522894,
+              "cable_handle": 0.0,
+              "plate": 0.06435643564356436
+            },
+            "mAP50": 0.1970415654202783,
+            "fp45": 0.0,
+            "negative_images_with_detections_45": 0,
+            "negative_detections_45": 0,
+            "fp30": 0.0,
+            "negative_images_with_detections_30": 0,
+            "negative_detections_30": 0,
+            "mAP50_95": 0.14706832771189207
+          },
+          "instances_test": {
+            "images": 397,
+            "boxes": 1490,
+            "negative_images": 67,
+            "AP50": {
+              "barbell_endcap": 0.0,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.024412587330584618,
+              "kettlebell": 0.28684350073162046,
+              "bench": 0.3749753404611569,
+              "pull_up_bar": 0.011080172455978482,
+              "cable_handle": 0.009462338638927184,
+              "plate": 0.0066006600660066
+            },
+            "mAP50": 0.08917182496053427,
+            "fp45": 0.14925373134328357,
+            "negative_images_with_detections_45": 10,
+            "negative_detections_45": 10,
+            "fp30": 0.31343283582089554,
+            "negative_images_with_detections_30": 21,
+            "negative_detections_30": 26,
+            "mAP50_95": 0.06155646210126027
+          }
+        },
+        "descriptive": {
+          "real_test_v2_clean": {
+            "images": 79,
+            "boxes": 371,
+            "negative_images": 19,
+            "AP50": {
+              "barbell_endcap": 0.0,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.002284843869002285,
+              "kettlebell": 0.01263384256977734,
+              "bench": 0.4992539102709115,
+              "pull_up_bar": 0.0013881632140337577,
+              "cable_handle": 0.0,
+              "plate": 0.034653465346534656
+            },
+            "mAP50": 0.06877677815878244,
+            "fp45": 0.05263157894736842,
+            "negative_images_with_detections_45": 1,
+            "negative_detections_45": 1,
+            "fp30": 0.05263157894736842,
+            "negative_images_with_detections_30": 1,
+            "negative_detections_30": 1,
+            "mAP50_95": 0.02801226905201834
+          },
+          "real_test": {
+            "images": 18,
+            "boxes": 31,
+            "negative_images": 5,
+            "AP50": {
+              "barbell_endcap": 0.30940594059405935,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.20297029702970298,
+              "kettlebell": 0.1666666666666667,
+              "bench": 0.7092709270927096,
+              "pull_up_bar": 0.005429575215586074,
+              "cable_handle": 0.0,
+              "plate": 0.0
+            },
+            "mAP50": 0.17421792582484052,
+            "fp45": 0.0,
+            "negative_images_with_detections_45": 0,
+            "negative_detections_45": 0,
+            "fp30": 0.0,
+            "negative_images_with_detections_30": 0,
+            "negative_detections_30": 0,
+            "mAP50_95": 0.13434421063074045
+          },
+          "instances_test": {
+            "images": 397,
+            "boxes": 1490,
+            "negative_images": 67,
+            "AP50": {
+              "barbell_endcap": 0.00017005517345627694,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.011662199083758141,
+              "kettlebell": 0.277171240887027,
+              "bench": 0.5401519984386952,
+              "pull_up_bar": 0.004280022161712335,
+              "cable_handle": 0.00045521793558666213,
+              "plate": 0.026964398567516326
+            },
+            "mAP50": 0.107606891530969,
+            "fp45": 0.16417910447761194,
+            "negative_images_with_detections_45": 11,
+            "negative_detections_45": 11,
+            "fp30": 0.31343283582089554,
+            "negative_images_with_detections_30": 21,
+            "negative_detections_30": 28,
+            "mAP50_95": 0.07562187653822094
+          }
+        }
+      },
+      "latency": {
+        "prompt_set": "descriptive",
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 6.5947125,
+            "mean_ms": 6.72490854,
+            "p90_ms": 7.1011261,
+            "p95_ms": 7.179093,
+            "min_ms": 6.583247,
+            "max_ms": 9.276924
+          },
+          "pipeline": {
+            "median_ms": 7.909641000000001,
+            "mean_ms": 8.09682162,
+            "p90_ms": 8.4296969,
+            "p95_ms": 8.507764,
+            "min_ms": 7.76704,
+            "max_ms": 15.307731
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 57.733029,
+            "mean_ms": 59.082190960000005,
+            "p90_ms": 68.14448220000001,
+            "p95_ms": 70.73522805,
+            "min_ms": 54.556206,
+            "max_ms": 75.261781
+          },
+          "pipeline": {
+            "median_ms": 58.712831,
+            "mean_ms": 60.112472110000006,
+            "p90_ms": 69.36746720000001,
+            "p95_ms": 72.034945,
+            "min_ms": 55.532128,
+            "max_ms": 76.696804
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 6.6113225,
+            "mean_ms": 6.471340150000002,
+            "p90_ms": 6.693473,
+            "p95_ms": 6.80376105,
+            "min_ms": 6.164477,
+            "max_ms": 6.955249
+          },
+          "pipeline": {
+            "median_ms": 7.700075,
+            "mean_ms": 7.61676016,
+            "p90_ms": 7.8951479,
+            "p95_ms": 7.97869095,
+            "min_ms": 7.242259,
+            "max_ms": 10.343488
+          }
+        }
+      }
+    },
+    "yoloe": {
+      "name": "YOLOE-11S-seg",
+      "filename": "yoloe-11s-seg.pt",
+      "sha256": "8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3",
+      "size_bytes": 27803986,
+      "size_MB": 27.803986,
+      "parameters": 13710038,
+      "license": "AGPL-3.0",
+      "input_side": 640,
+      "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yoloe-11s-seg.pt",
+      "offline_text_encoder": {
+        "filename": "mobileclip_blt.ts",
+        "sha256": "a67804d1b0f07b8b9a20c1761ec0847f34660f5fa338ec70e8f3fce68ed95e54",
+        "size_bytes": 599764649,
+        "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/mobileclip_blt.ts"
+      },
+      "results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.020320236774570878,
+            "barbell_shaft": 0.034323432343234324,
+            "dumbbell": 0.0,
+            "kettlebell": 0.011881188118811883,
+            "bench": 0.3147985666089967,
+            "pull_up_bar": 0.03976111896903976,
+            "cable_handle": 0.005280528052805281,
+            "plate": 0.3882125583375464
+          },
+          "mAP50": 0.10182220365062566,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.060764348877413395
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.059258756064285656,
+            "barbell_shaft": 0.10396039603960396,
+            "dumbbell": 0.0,
+            "kettlebell": 0.5,
+            "bench": 0.6633663366336634,
+            "pull_up_bar": 0.012947448591012947,
+            "cable_handle": 0.19999999999999996,
+            "plate": 0.46441333788551264
+          },
+          "mAP50": 0.2504932844017599,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.2,
+          "negative_images_with_detections_30": 1,
+          "negative_detections_30": 3,
+          "mAP50_95": 0.20682513113573364
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.0007053475796128426,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.015312711395363138,
+            "kettlebell": 0.22146015583419804,
+            "bench": 0.45961077761570446,
+            "pull_up_bar": 0.00272994656799461,
+            "cable_handle": 0.0019670841256311062,
+            "plate": 0.19883915018867077
+          },
+          "mAP50": 0.11257814666339687,
+          "fp45": 0.208955223880597,
+          "negative_images_with_detections_45": 14,
+          "negative_detections_45": 17,
+          "fp30": 0.582089552238806,
+          "negative_images_with_detections_30": 39,
+          "negative_detections_30": 68,
+          "mAP50_95": 0.08213503739947291
+        }
+      },
+      "accuracy_batch": 16,
+      "selected_prompt_by_split": {
+        "real_test_v2_clean": "descriptive",
+        "real_test": "simple",
+        "instances_test": "descriptive"
+      },
+      "fixed_prompt_results": {
+        "simple": {
+          "real_test_v2_clean": {
+            "images": 79,
+            "boxes": 371,
+            "negative_images": 19,
+            "AP50": {
+              "barbell_endcap": 0.008629543530315418,
+              "barbell_shaft": 0.03300330033003301,
+              "dumbbell": 0.0,
+              "kettlebell": 0.010801080108010801,
+              "bench": 0.31644564362849986,
+              "pull_up_bar": 0.04313430379292724,
+              "cable_handle": 0.0792079207920792,
+              "plate": 0.27359553248936075
+            },
+            "mAP50": 0.09560216558390329,
+            "fp45": 0.0,
+            "negative_images_with_detections_45": 0,
+            "negative_detections_45": 0,
+            "fp30": 0.0,
+            "negative_images_with_detections_30": 0,
+            "negative_detections_30": 0,
+            "mAP50_95": 0.0566260960906544
+          },
+          "real_test": {
+            "images": 18,
+            "boxes": 31,
+            "negative_images": 5,
+            "AP50": {
+              "barbell_endcap": 0.059258756064285656,
+              "barbell_shaft": 0.10396039603960396,
+              "dumbbell": 0.0,
+              "kettlebell": 0.5,
+              "bench": 0.6633663366336634,
+              "pull_up_bar": 0.012947448591012947,
+              "cable_handle": 0.19999999999999996,
+              "plate": 0.46441333788551264
+            },
+            "mAP50": 0.2504932844017599,
+            "fp45": 0.0,
+            "negative_images_with_detections_45": 0,
+            "negative_detections_45": 0,
+            "fp30": 0.2,
+            "negative_images_with_detections_30": 1,
+            "negative_detections_30": 3,
+            "mAP50_95": 0.20682513113573364
+          },
+          "instances_test": {
+            "images": 397,
+            "boxes": 1490,
+            "negative_images": 67,
+            "AP50": {
+              "barbell_endcap": 0.0002174050890907938,
+              "barbell_shaft": 0.0005911038865080538,
+              "dumbbell": 0.02333804809052334,
+              "kettlebell": 0.24943851259637626,
+              "bench": 0.39817626937893424,
+              "pull_up_bar": 0.0022969995335825133,
+              "cable_handle": 0.007269123158405517,
+              "plate": 0.18066848469220403
+            },
+            "mAP50": 0.10774949330320309,
+            "fp45": 0.373134328358209,
+            "negative_images_with_detections_45": 25,
+            "negative_detections_45": 35,
+            "fp30": 0.6268656716417911,
+            "negative_images_with_detections_30": 42,
+            "negative_detections_30": 86,
+            "mAP50_95": 0.07734189897084497
+          }
+        },
+        "descriptive": {
+          "real_test_v2_clean": {
+            "images": 79,
+            "boxes": 371,
+            "negative_images": 19,
+            "AP50": {
+              "barbell_endcap": 0.020320236774570878,
+              "barbell_shaft": 0.034323432343234324,
+              "dumbbell": 0.0,
+              "kettlebell": 0.011881188118811883,
+              "bench": 0.3147985666089967,
+              "pull_up_bar": 0.03976111896903976,
+              "cable_handle": 0.005280528052805281,
+              "plate": 0.3882125583375464
+            },
+            "mAP50": 0.10182220365062566,
+            "fp45": 0.0,
+            "negative_images_with_detections_45": 0,
+            "negative_detections_45": 0,
+            "fp30": 0.0,
+            "negative_images_with_detections_30": 0,
+            "negative_detections_30": 0,
+            "mAP50_95": 0.060764348877413395
+          },
+          "real_test": {
+            "images": 18,
+            "boxes": 31,
+            "negative_images": 5,
+            "AP50": {
+              "barbell_endcap": 0.07713771377137715,
+              "barbell_shaft": 0.06930693069306931,
+              "dumbbell": 0.0,
+              "kettlebell": 0.5,
+              "bench": 0.6633663366336634,
+              "pull_up_bar": 0.012022630834512021,
+              "cable_handle": 0.0,
+              "plate": 0.5480905233380481
+            },
+            "mAP50": 0.23374051690883374,
+            "fp45": 0.0,
+            "negative_images_with_detections_45": 0,
+            "negative_detections_45": 0,
+            "fp30": 0.4,
+            "negative_images_with_detections_30": 2,
+            "negative_detections_30": 4,
+            "mAP50_95": 0.20933559427371307
+          },
+          "instances_test": {
+            "images": 397,
+            "boxes": 1490,
+            "negative_images": 67,
+            "AP50": {
+              "barbell_endcap": 0.0007053475796128426,
+              "barbell_shaft": 0.0,
+              "dumbbell": 0.015312711395363138,
+              "kettlebell": 0.22146015583419804,
+              "bench": 0.45961077761570446,
+              "pull_up_bar": 0.00272994656799461,
+              "cable_handle": 0.0019670841256311062,
+              "plate": 0.19883915018867077
+            },
+            "mAP50": 0.11257814666339687,
+            "fp45": 0.208955223880597,
+            "negative_images_with_detections_45": 14,
+            "negative_detections_45": 17,
+            "fp30": 0.582089552238806,
+            "negative_images_with_detections_30": 39,
+            "negative_detections_30": 68,
+            "mAP50_95": 0.08213503739947291
+          }
+        }
+      },
+      "latency": {
+        "prompt_set": "descriptive",
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 12.714808999999999,
+            "mean_ms": 12.878927069999998,
+            "p90_ms": 13.0232391,
+            "p95_ms": 13.631229099999997,
+            "min_ms": 12.621503,
+            "max_ms": 16.611845
+          },
+          "pipeline": {
+            "median_ms": 14.4211235,
+            "mean_ms": 14.871175589999998,
+            "p90_ms": 15.07438,
+            "p95_ms": 16.376953049999997,
+            "min_ms": 14.085767,
+            "max_ms": 26.940592
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 63.707709,
+            "mean_ms": 65.01175977,
+            "p90_ms": 73.0723831,
+            "p95_ms": 75.57787905,
+            "min_ms": 60.666011,
+            "max_ms": 79.392711
+          },
+          "pipeline": {
+            "median_ms": 65.5696245,
+            "mean_ms": 66.64537357,
+            "p90_ms": 74.64751910000001,
+            "p95_ms": 77.51395355,
+            "min_ms": 62.382806,
+            "max_ms": 80.889235
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 8.133596,
+            "mean_ms": 8.268043879999999,
+            "p90_ms": 8.3068711,
+            "p95_ms": 8.451612049999998,
+            "min_ms": 8.087032,
+            "max_ms": 12.048102
+          },
+          "pipeline": {
+            "median_ms": 9.550005,
+            "mean_ms": 9.95978791,
+            "p90_ms": 10.10305,
+            "p95_ms": 10.371517549999998,
+            "min_ms": 9.205665,
+            "max_ms": 22.6238
+          }
+        }
+      }
+    },
+    "oiv7": {
+      "name": "YOLOv8s-OIV7",
+      "filename": "yolov8s-oiv7.pt",
+      "sha256": "4663086e1b8edbc4202a9ec589b03195ed149ef8aa8beeb4b503e0e35ff1731a",
+      "size_bytes": 22986811,
+      "size_MB": 22.986811,
+      "parameters": 11368187,
+      "license": "AGPL-3.0",
+      "input_side": 640,
+      "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8s-oiv7.pt",
+      "native_labels": 601,
+      "label_mapping": [
+        {
+          "id": 41,
+          "source": "Bench",
+          "target": "bench"
+        },
+        {
+          "id": 175,
+          "source": "Dumbbell",
+          "target": "dumbbell"
+        },
+        {
+          "id": 254,
+          "source": "Horizontal bar",
+          "target": "pull_up_bar"
+        },
+        {
+          "id": 551,
+          "source": "Training bench",
+          "target": "bench"
+        }
+      ],
+      "uncovered": [
+        "barbell_endcap",
+        "barbell_shaft",
+        "kettlebell",
+        "cable_handle",
+        "plate"
+      ],
+      "note": "The 601-label checkpoint has no Barbell. A whole barbell would be a proxy for the shaft only. Plate (395) is tableware. Neither yields a weight class.",
+      "results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.32252957438601,
+            "kettlebell": 0.0,
+            "bench": 0.5841566061368041,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.11333577256535177,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.06505533698031514
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.057425742574257435,
+            "kettlebell": 0.0,
+            "bench": 0.33663366336633654,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.04925742574257425,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.04433168316831683
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0004632042151583579,
+            "kettlebell": 0.0,
+            "bench": 0.3285444478875726,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.04112595651284136,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.03249294605100448
+        }
+      },
+      "accuracy_batch": 4,
+      "native_argmax_results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.31683168316831684,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.039603960396039604,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.026308345120226305
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.0,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.0,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.0
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.1954813361520484,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.02443516701900605,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.018476641039680004
+        }
+      },
+      "latency": {
+        "prompt_set": null,
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 6.132156500000001,
+            "mean_ms": 6.18464881,
+            "p90_ms": 6.5717071,
+            "p95_ms": 6.582219,
+            "min_ms": 6.119847,
+            "max_ms": 6.600898
+          },
+          "pipeline": {
+            "median_ms": 7.5121795,
+            "mean_ms": 7.59269069,
+            "p90_ms": 7.8487571,
+            "p95_ms": 7.956998,
+            "min_ms": 7.387769,
+            "max_ms": 11.214169
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 53.721258,
+            "mean_ms": 54.97506422000001,
+            "p90_ms": 61.888894400000005,
+            "p95_ms": 64.5608495,
+            "min_ms": 51.722327,
+            "max_ms": 66.332486
+          },
+          "pipeline": {
+            "median_ms": 54.861361,
+            "mean_ms": 56.12096167999999,
+            "p90_ms": 63.070169400000005,
+            "p95_ms": 65.759101,
+            "min_ms": 52.86856,
+            "max_ms": 67.590349
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 4.869718000000001,
+            "mean_ms": 4.88788457,
+            "p90_ms": 4.935533,
+            "p95_ms": 4.9624820000000005,
+            "min_ms": 4.813413,
+            "max_ms": 5.241854
+          },
+          "pipeline": {
+            "median_ms": 5.9650005,
+            "mean_ms": 6.27108491,
+            "p90_ms": 6.0509900000000005,
+            "p95_ms": 6.202281,
+            "min_ms": 5.843516,
+            "max_ms": 18.149358
+          }
+        }
+      }
+    },
+    "coco": {
+      "name": "YOLO11s COCO",
+      "filename": "yolo11s.pt",
+      "sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "size_bytes": 19313732,
+      "size_MB": 19.313732,
+      "parameters": 9458752,
+      "license": "AGPL-3.0",
+      "input_side": 640,
+      "source": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11s.pt",
+      "native_labels": 80,
+      "label_mapping": [
+        {
+          "id": 13,
+          "source": "bench",
+          "target": "bench"
+        }
+      ],
+      "uncovered": [
+        "barbell_endcap",
+        "barbell_shaft",
+        "dumbbell",
+        "kettlebell",
+        "pull_up_bar",
+        "cable_handle",
+        "plate"
+      ],
+      "results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.33282916057864276,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.04160364507233035,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.02254531773315445
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.13474450893365197,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.016843063616706497,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.016279731421418
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.4928099530152005,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.061601244126900066,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.04068014566675863
+        }
+      },
+      "accuracy_batch": 16,
+      "native_argmax_results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.32915744123457547,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.04114468015432194,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.0217465768702605
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.014636246233318983,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.0018295307791648726,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.00036590615583297444
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.48725972914851556,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "mAP50": 0.060907466143564445,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.0,
+          "negative_images_with_detections_30": 0,
+          "negative_detections_30": 0,
+          "mAP50_95": 0.04081077364352185
+        }
+      },
+      "latency": {
+        "prompt_set": null,
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 6.6303575,
+            "mean_ms": 6.764155070000002,
+            "p90_ms": 7.1163189,
+            "p95_ms": 7.1752085,
+            "min_ms": 6.491097,
+            "max_ms": 7.807291
+          },
+          "pipeline": {
+            "median_ms": 7.932866000000001,
+            "mean_ms": 8.08272243,
+            "p90_ms": 8.4581171,
+            "p95_ms": 8.5435475,
+            "min_ms": 7.743111,
+            "max_ms": 9.289074
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 44.672053,
+            "mean_ms": 44.668363049999996,
+            "p90_ms": 45.401945,
+            "p95_ms": 45.544213500000005,
+            "min_ms": 42.381912,
+            "max_ms": 48.144157
+          },
+          "pipeline": {
+            "median_ms": 45.710116,
+            "mean_ms": 45.70487323,
+            "p90_ms": 46.463843000000004,
+            "p95_ms": 46.61144955,
+            "min_ms": 43.413554,
+            "max_ms": 49.18225
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 6.796433,
+            "mean_ms": 6.96323644,
+            "p90_ms": 7.3219451,
+            "p95_ms": 7.38251,
+            "min_ms": 6.681758,
+            "max_ms": 7.73716
+          },
+          "pipeline": {
+            "median_ms": 7.9391505,
+            "mean_ms": 8.477646380000001,
+            "p90_ms": 8.644048000000002,
+            "p95_ms": 11.463611949999999,
+            "min_ms": 7.72121,
+            "max_ms": 19.886662
+          }
+        }
+      }
+    },
+    "owl": {
+      "name": "OWLv2 Base ensemble",
+      "filename": "model.safetensors",
+      "sha256": "e1e130b9e404cf91a75ad45644c1da9d7fa5284085eecc864266a6923efb99e7",
+      "size_bytes": 619918824,
+      "size_MB": 619.918824,
+      "parameters": 154966792,
+      "license": "Apache-2.0",
+      "input_side": 960,
+      "source": "https://huggingface.co/google/owlv2-base-patch16-ensemble/tree/cfd3195ba4ea9592eec887ded089f4c08eff231d",
+      "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+      "prompt_set": "calibrated",
+      "calibration_sha256": "26b1cc6b4f58ee1f9e713376d6b5719103ec40bbd4f4901c232cda8e2d73e1aa",
+      "implementation_sha256": "ba28f692ab53a8e15c316fc088b3ce5c331138f4812eea48dcba76c1363c8912",
+      "results": {
+        "real_test_v2_clean": {
+          "images": 79,
+          "boxes": 371,
+          "negative_images": 19,
+          "AP50": {
+            "barbell_endcap": 0.16692053820766692,
+            "barbell_shaft": 0.6640767287894574,
+            "dumbbell": 0.18431073876618428,
+            "kettlebell": 0.20352035203520347,
+            "bench": 0.40169077955749477,
+            "pull_up_bar": 0.14716882018287333,
+            "cable_handle": 0.0899198491277699,
+            "plate": 0.500726475905565
+          },
+          "mAP50": 0.2947917853215269,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.8421052631578947,
+          "negative_images_with_detections_30": 16,
+          "negative_detections_30": 44,
+          "mAP50_95": 0.1705503530064962
+        },
+        "real_test": {
+          "images": 18,
+          "boxes": 31,
+          "negative_images": 5,
+          "AP50": {
+            "barbell_endcap": 0.375,
+            "barbell_shaft": 0.4460081459650982,
+            "dumbbell": 0.20882088208820884,
+            "kettlebell": 0.9999999999999999,
+            "bench": 0.7138613861386143,
+            "pull_up_bar": 0.6806930693069307,
+            "cable_handle": 0.032258064516129024,
+            "plate": 0.7142857142857142
+          },
+          "mAP50": 0.5213659077875868,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.4,
+          "negative_images_with_detections_30": 2,
+          "negative_detections_30": 11,
+          "mAP50_95": 0.3761707363397553
+        },
+        "instances_test": {
+          "images": 397,
+          "boxes": 1490,
+          "negative_images": 67,
+          "AP50": {
+            "barbell_endcap": 0.052952258098593344,
+            "barbell_shaft": 0.18547450239214522,
+            "dumbbell": 0.5021886041977506,
+            "kettlebell": 0.9988351776354105,
+            "bench": 0.8848511875557766,
+            "pull_up_bar": 0.25129541069260236,
+            "cable_handle": 0.0018934395238950016,
+            "plate": 0.24178530553924255
+          },
+          "mAP50": 0.389909485704427,
+          "fp45": 0.0,
+          "negative_images_with_detections_45": 0,
+          "negative_detections_45": 0,
+          "fp30": 0.05970149253731343,
+          "negative_images_with_detections_30": 4,
+          "negative_detections_30": 4,
+          "mAP50_95": 0.29277651672656013
+        }
+      },
+      "accuracy_batch": 2,
+      "latency": {
+        "prompt_set": "calibrated",
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 108.02802399999999,
+            "mean_ms": 107.95860590000002,
+            "p90_ms": 108.30380790000001,
+            "p95_ms": 108.3361915,
+            "min_ms": 107.274593,
+            "max_ms": 108.564085
+          },
+          "pipeline": {
+            "median_ms": 151.91824350000002,
+            "mean_ms": 154.688687,
+            "p90_ms": 162.36717099999998,
+            "p95_ms": 165.5915506,
+            "min_ms": 149.945675,
+            "max_ms": 167.913972
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 2,
+          "timed": 5,
+          "model": {
+            "median_ms": 1682.850657,
+            "mean_ms": 1684.6745218,
+            "p90_ms": 1695.5100772,
+            "p95_ms": 1698.6021256,
+            "min_ms": 1670.259237,
+            "max_ms": 1701.694174
+          },
+          "pipeline": {
+            "median_ms": 1731.44119,
+            "mean_ms": 1733.59156,
+            "p90_ms": 1750.3535806,
+            "p95_ms": 1755.5349148,
+            "min_ms": 1714.094961,
+            "max_ms": 1760.716249
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 26.376404,
+            "mean_ms": 26.39041362,
+            "p90_ms": 26.92677,
+            "p95_ms": 27.086111,
+            "min_ms": 26.046168,
+            "max_ms": 27.653052
+          },
+          "pipeline": {
+            "median_ms": 75.9282685,
+            "mean_ms": 76.71196559,
+            "p90_ms": 85.10182,
+            "p95_ms": 86.74977399999999,
+            "min_ms": 69.229251,
+            "max_ms": 91.107278
+          }
+        }
+      }
+    },
+    "clip": {
+      "name": "OpenCLIP ViT-B/32",
+      "filename": "ViT-B-32.pt",
+      "sha256": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af",
+      "size_bytes": 353976522,
+      "size_MB": 353.976522,
+      "parameters": 151277313,
+      "license": "MIT",
+      "input_side": 224,
+      "source": "https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt",
+      "prompt_set": "presence",
+      "image_parameters": 87849216,
+      "implementation": "OpenCLIP ViT-B-32-quickgelu with OpenAI weights",
+      "results": {
+        "real_test_v2_clean": {
+          "mAP50": 0.0,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.0,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "localization_applicable": false,
+          "fp45": null,
+          "fp30": null,
+          "mAP50_95": 0.0
+        },
+        "real_test": {
+          "mAP50": 0.0,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.0,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "localization_applicable": false,
+          "fp45": null,
+          "fp30": null,
+          "mAP50_95": 0.0
+        },
+        "instances_test": {
+          "mAP50": 0.0,
+          "AP50": {
+            "barbell_endcap": 0.0,
+            "barbell_shaft": 0.0,
+            "dumbbell": 0.0,
+            "kettlebell": 0.0,
+            "bench": 0.0,
+            "pull_up_bar": 0.0,
+            "cable_handle": 0.0,
+            "plate": 0.0
+          },
+          "localization_applicable": false,
+          "fp45": null,
+          "fp30": null,
+          "mAP50_95": 0.0
+        }
+      },
+      "presence": {
+        "real_test_v2_clean": {
+          "positive": 60,
+          "negative": 19,
+          "AUROC": 0.5578947368421052,
+          "accuracy": 0.5316455696202531,
+          "F1": 0.5842696629213483,
+          "threshold": 0.5,
+          "TP": 26,
+          "TN": 16,
+          "FP": 3,
+          "FN": 34,
+          "presence_fp45": 4,
+          "presence_fp30": 9
+        },
+        "real_test": {
+          "positive": 13,
+          "negative": 5,
+          "AUROC": 0.9230769230769231,
+          "accuracy": 0.7777777777777778,
+          "F1": 0.8181818181818182,
+          "threshold": 0.5,
+          "TP": 9,
+          "TN": 5,
+          "FP": 0,
+          "FN": 4,
+          "presence_fp45": 0,
+          "presence_fp30": 0
+        },
+        "instances_test": {
+          "positive": 330,
+          "negative": 67,
+          "AUROC": 0.3027137042062415,
+          "accuracy": 0.44584382871536526,
+          "F1": 0.5970695970695971,
+          "threshold": 0.5,
+          "TP": 163,
+          "TN": 14,
+          "FP": 53,
+          "FN": 167,
+          "presence_fp45": 54,
+          "presence_fp30": 62
+        }
+      },
+      "accuracy_batch": 16,
+      "latency": {
+        "prompt_set": "presence",
+        "batch": 1,
+        "gpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 3.323009,
+            "mean_ms": 3.34062244,
+            "p90_ms": 3.3540939,
+            "p95_ms": 3.4348549999999998,
+            "min_ms": 3.297059,
+            "max_ms": 3.77263
+          },
+          "pipeline": {
+            "median_ms": 5.235184,
+            "mean_ms": 6.285306360000001,
+            "p90_ms": 5.282681,
+            "p95_ms": 5.50872155,
+            "min_ms": 5.198524,
+            "max_ms": 40.208745
+          }
+        },
+        "cpu_fp32": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 25.711702,
+            "mean_ms": 26.061887419999998,
+            "p90_ms": 27.5027492,
+            "p95_ms": 28.1800905,
+            "min_ms": 24.326913,
+            "max_ms": 29.535537
+          },
+          "pipeline": {
+            "median_ms": 27.7345625,
+            "mean_ms": 28.097085390000004,
+            "p90_ms": 29.6299481,
+            "p95_ms": 30.2578125,
+            "min_ms": 26.333068,
+            "max_ms": 31.608102
+          }
+        },
+        "gpu_fp16": {
+          "warmup": 20,
+          "timed": 100,
+          "model": {
+            "median_ms": 3.564384,
+            "mean_ms": 3.607905089999999,
+            "p90_ms": 3.595118,
+            "p95_ms": 3.62614555,
+            "min_ms": 3.527619,
+            "max_ms": 5.411204
+          },
+          "pipeline": {
+            "median_ms": 5.475564,
+            "mean_ms": 5.811980769999998,
+            "p90_ms": 5.532451,
+            "p95_ms": 5.6215649999999995,
+            "min_ms": 5.426254,
+            "max_ms": 24.702285
+          }
+        }
+      }
+    }
+  },
+  "checks": {
+    "dataset_fingerprints_match_export": true,
+    "distinct_images": 494,
+    "ultralytics_letterbox_verified_shapes": 15,
+    "owl_reference_check": {
+      "source": "local owl.py against adapted FP32 implementation on three synthetic frames before common postprocessing",
+      "matching_candidates": 478,
+      "box_tolerance_px": 0.01,
+      "score_tolerance": 0.0001
+    },
+    "openclip_reference_check": "Identical token IDs for both prompts and close two-way probabilities vs original CLIP implementation on a synthetic neutral image after strict weight load.",
+    "bubba_sha256_matches_request": true
+  },
+  "references": {
+    "ultralytics_license": "https://www.ultralytics.com/license",
+    "ultralytics_assets": "https://github.com/ultralytics/assets/releases/tag/v8.4.0",
+    "world": "https://docs.ultralytics.com/models/yolo-world/",
+    "yoloe": "https://docs.ultralytics.com/models/yoloe/",
+    "oiv7": "https://docs.ultralytics.com/datasets/detect/open-images-v7/",
+    "owl": "https://huggingface.co/google/owlv2-base-patch16-ensemble",
+    "open_clip": "https://github.com/mlfoundations/open_clip/blob/main/LICENSE",
+    "openai_clip": "https://github.com/openai/CLIP/blob/main/LICENSE",
+    "yolox": "https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE"
+  }
+}
