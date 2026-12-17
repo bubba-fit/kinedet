@@ -1,0 +1,20 @@
+KineDet (KD)
+Copyright 2026 Bubba Fit
+
+This product includes software and model weights developed by Bubba Fit
+(https://github.com/bubba-fit/kinedet), licensed under the Apache License,
+Version 2.0.
+
+This software builds upon and adapts components from:
+
+- YOLOX — Copyright (c) Megvii Inc. All rights reserved.
+  Licensed under the Apache License, Version 2.0.
+  https://github.com/Megvii-BaseDetection/YOLOX
+  Pinned revision: 6ddff4824372906469a7fae2dc3206c7aa4bbaee
+
+- OWLv2 (google/owlv2-base-patch16-ensemble) — Google Research.
+  Used offline for data curation and benchmark comparison only.
+  Licensed under the Apache License, Version 2.0.
+
+See THIRD_PARTY_NOTICES.md for full upstream provenance, dataset attributions,
+and licensing disclosures.

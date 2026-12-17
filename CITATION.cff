@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "KineDet (KD): Open On-Device Gym Equipment Detector"
+message: "If you use KineDet weights, benchmark results, or scripts in your work, please cite this release."
+type: software
+authors:
+  - name: "Bubba Fit"
+    website: "https://github.com/bubba-fit"
+repository-code: "https://github.com/bubba-fit/kinedet"
+url: "https://huggingface.co/bubba-fit/kinedet"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-16"
+keywords:
+  - object-detection
+  - yolox
+  - onnx
+  - edge-ai
+  - biomechanics
+  - fitness
+  - computer-vision

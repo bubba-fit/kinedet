@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kinedet"
+version = "0.1.0"
+description = "Apache-2.0 real-time, on-device gym equipment detector (kd-gym-tiny-640)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24,<3",
+    "opencv-python-headless>=4.8",
+    "onnxruntime>=1.17",
+    "huggingface_hub>=0.23",
+]
+
+[project.optional-dependencies]
+eval = ["pycocotools>=2.0.7"]
+train = ["torch>=2.2", "torchvision>=0.17", "pycocotools>=2.0.7"]
+onnx-export = ["torch>=2.2", "onnx>=1.16"]
+coreml = ["torch>=2.2", "coremltools>=8.0"]
+tflite = ["onnx2tf>=1.22", "tensorflow>=2.16", "tf_keras>=2.16"]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

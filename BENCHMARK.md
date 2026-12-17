@@ -1,10 +1,10 @@
 # Real-time edge vision benchmark for gym equipment
 
-**ls-dev · 16 December 2026 · 494 unique frames · 1,892 boxes · 91 empty frames**
+**RTX 3080 Linux workstation · 16 December 2026 · 494 unique frames · 1,892 boxes · 91 empty frames**
 
-**OWLv2 led on real images.** On real v2 its 29.48% mAP50 was 1.63 percentage points above Bubba’s 27.85%. Both kept all 19 empty frames clear at 0.45. At 0.30, OWLv2 flagged 16 and Bubba flagged none. The confidence scales differ across detectors. The observed gap in mAP50 is descriptive. No significance test was run.
+**OWLv2 led on real images.** On real v2 its 29.48% mAP50 was 1.63 percentage points above KineDet’s 27.85%. Both kept all 19 empty frames clear at 0.45. At 0.30, OWLv2 flagged 16 and KineDet flagged none. The confidence scales differ across detectors. The observed gap in mAP50 is descriptive. No significance test was run.
 
-**Bubba’s `bubba-gym-det` led the 640-pixel models on all three splits.** The closest on real v2 was YOLOv8s-OIV7 at 11.33%. Bubba’s RTX 3080 forward pass took 5.74 ms per frame versus 108.03 ms for OWLv2 at its native 960 pixels. Bubba scored 0% AP50 on real-v2 kettlebells and cable handles despite scoring 100% on both classes in Blender.
+**KineDet `kd-gym-tiny-640` (internal ID `bubba-gym-det`) led the 640-pixel models on all three splits.** The closest on real v2 was YOLOv8s-OIV7 at 11.33%. KineDet’s RTX 3080 forward pass took 5.74 ms per frame versus 108.03 ms for OWLv2 at its native 960 pixels. KineDet scored 0% AP50 on real-v2 kettlebells and cable handles despite scoring 100% on both classes in Blender.
 
 ## Model comparison
 
@@ -12,7 +12,7 @@ Accuracy columns show mAP50 in percent. Latencies are batch-one FP32 median mill
 
 | Model | License | Input (px) | Params (M) | File (MB) | GPU (ms) | CPU (ms) | Real v2 | Legacy real | Blender v2 | FP (of 19) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bubba YOLOX-Tiny | Apache-2.0 | 640 | 5.03 | 20.33 | 5.74 | 40.07 | 27.85 | 31.51 | 91.25 | 0 / 0 |
+| KineDet `kd-gym-tiny-640` | Apache-2.0 | 640 | 5.03 | 20.33 | 5.74 | 40.07 | 27.85 | 31.51 | 91.25 | 0 / 0 |
 | YOLO-World v2-S¹ | AGPL-3.0 | 640 | 12.76 | 25.92 | 6.59 | 57.73 | 6.88 | 19.70 | 10.76 | 1 / 1 |
 | YOLOE-11S-seg¹ | AGPL-3.0 | 640 | 13.71 | 27.80 | 12.71 | 63.71 | 10.18 | 25.05 | 11.26 | 0 / 0 |
 | YOLOv8s-OIV7 | AGPL-3.0 | 640 | 11.37 | 22.99 | 6.13 | 53.72 | 11.33 | 4.93 | 4.11 | 0 / 0 |
@@ -34,7 +34,7 @@ All three splits matched the annotation and ordered image-content hashes in the 
 | Legacy real | `real_test.json` | 18 | 31 | 13 | 5 |
 | Blender v2 | `instances_test.json` | 397 | 1490 | 330 | 67 |
 
-**Reproduction check.** The rerun of Bubba’s `best.pth` matched the exported metrics and the SHA-256 of each serialized full-frame detection list exactly. The locked run and its saved predictions were left untouched.
+**Reproduction check.** The rerun of `kd-gym-tiny-640.pth` matched the exported metrics and the SHA-256 of each serialized full-frame detection list exactly. The locked run and its saved predictions were left untouched.
 
 Checkpoint SHA-256  
 `201c0ba074dbcd27ce997f768cea86095d0c24a4cd5e9d58ad369f7ea65deb3b`
@@ -45,7 +45,7 @@ Each pair is **mAP50 / mAP50–95** in percent. COCOeval averages across all eig
 
 | Model | Real v2 | Legacy real | Blender v2 |
 | :--- | ---: | ---: | ---: |
-| Bubba YOLOX-Tiny | 27.85 / 13.55 | 31.51 / 21.13 | 91.25 / 72.64 |
+| KineDet `kd-gym-tiny-640` | 27.85 / 13.55 | 31.51 / 21.13 | 91.25 / 72.64 |
 | YOLO-World v2-S¹ | 6.88 / 2.80 | 19.70 / 14.71 | 10.76 / 7.56 |
 | YOLOE-11S-seg¹ | 10.18 / 6.08 | 25.05 / 20.68 | 11.26 / 8.21 |
 | YOLOv8s-OIV7 | 11.33 / 6.51 | 4.93 / 4.43 | 4.11 / 3.25 |
@@ -59,7 +59,7 @@ Each entry counts frames with at least one target box at **0.45 / 0.30** confide
 
 | Model | Real v2 (19) | Legacy real (5) | Blender v2 (67) |
 | :--- | ---: | ---: | ---: |
-| Bubba YOLOX-Tiny | 0 / 0 (0.0% / 0.0%) | 0 / 0 (0.0% / 0.0%) | 0 / 0 (0.0% / 0.0%) |
+| KineDet `kd-gym-tiny-640` | 0 / 0 (0.0% / 0.0%) | 0 / 0 (0.0% / 0.0%) | 0 / 0 (0.0% / 0.0%) |
 | YOLO-World v2-S¹ | 1 / 1 (5.3% / 5.3%) | 0 / 0 (0.0% / 0.0%) | 11 / 21 (16.4% / 31.3%) |
 | YOLOE-11S-seg¹ | 0 / 0 (0.0% / 0.0%) | 0 / 1 (0.0% / 20.0%) | 14 / 39 (20.9% / 58.2%) |
 | YOLOv8s-OIV7 | 0 / 0 (0.0% / 0.0%) | 0 / 0 (0.0% / 0.0%) | 0 / 0 (0.0% / 0.0%) |
@@ -77,7 +77,7 @@ Percent, in class ID order from 0 to 7. End cap and shaft refer to the barbell. 
 | Model | End cap | Shaft | Dumbbell | Kettlebell | Bench | Pull-up bar | Handle | Plate |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Boxes** | 37 | 33 | 35 | 9 | 22 | 27 | 13 | 195 |
-| Bubba YOLOX-Tiny | 13.96 | 39.57 | 50.27 | 0.00 | 78.00 | 7.87 | 0.00 | 33.10 |
+| KineDet `kd-gym-tiny-640` | 13.96 | 39.57 | 50.27 | 0.00 | 78.00 | 7.87 | 0.00 | 33.10 |
 | YOLO-World v2-S¹ | 0.00 | 0.00 | 0.23 | 1.26 | 49.93 | 0.14 | 0.00 | 3.47 |
 | YOLOE-11S-seg¹ | 2.03 | 3.43 | 0.00 | 1.19 | 31.48 | 3.98 | 0.53 | 38.82 |
 | YOLOv8s-OIV7 | 0.00 | 0.00 | 32.25 | 0.00 | 58.42 | 0.00 | 0.00 | 0.00 |
@@ -90,7 +90,7 @@ Percent, in class ID order from 0 to 7. End cap and shaft refer to the barbell. 
 | Model | End cap | Shaft | Dumbbell | Kettlebell | Bench | Pull-up bar | Handle | Plate |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Boxes** | 3 | 5 | 7 | 1 | 3 | 3 | 1 | 8 |
-| Bubba YOLOX-Tiny | 27.72 | 0.00 | 25.25 | 33.33 | 91.58 | 0.00 | 0.00 | 74.21 |
+| KineDet `kd-gym-tiny-640` | 27.72 | 0.00 | 25.25 | 33.33 | 91.58 | 0.00 | 0.00 | 74.21 |
 | YOLO-World v2-S¹ | 3.37 | 0.00 | 52.44 | 16.67 | 76.44 | 2.29 | 0.00 | 6.44 |
 | YOLOE-11S-seg¹ | 5.93 | 10.40 | 0.00 | 50.00 | 66.34 | 1.29 | 20.00 | 46.44 |
 | YOLOv8s-OIV7 | 0.00 | 0.00 | 5.74 | 0.00 | 33.66 | 0.00 | 0.00 | 0.00 |
@@ -103,7 +103,7 @@ Percent, in class ID order from 0 to 7. End cap and shaft refer to the barbell. 
 | Model | End cap | Shaft | Dumbbell | Kettlebell | Bench | Pull-up bar | Handle | Plate |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **Boxes** | 145 | 132 | 132 | 33 | 65 | 33 | 33 | 917 |
-| Bubba YOLOX-Tiny | 63.46 | 96.75 | 99.01 | 100.00 | 97.83 | 92.51 | 100.00 | 80.47 |
+| KineDet `kd-gym-tiny-640` | 63.46 | 96.75 | 99.01 | 100.00 | 97.83 | 92.51 | 100.00 | 80.47 |
 | YOLO-World v2-S¹ | 0.02 | 0.00 | 1.17 | 27.72 | 54.02 | 0.43 | 0.05 | 2.70 |
 | YOLOE-11S-seg¹ | 0.07 | 0.00 | 1.53 | 22.15 | 45.96 | 0.27 | 0.20 | 19.88 |
 | YOLOv8s-OIV7 | 0.00 | 0.00 | 0.05 | 0.00 | 32.85 | 0.00 | 0.00 | 0.00 |
@@ -168,7 +168,7 @@ Median milliseconds per frame. **Model** starts with a tensor already on the dev
 
 | Model | GPU FP32 model | GPU FP32 pipeline | CPU FP32 model | CPU FP32 pipeline | GPU FP16 model | GPU FP16 pipeline |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bubba YOLOX-Tiny | 5.74 | 8.14 | 40.07 | 40.81 | 5.75 | 6.73 |
+| KineDet `kd-gym-tiny-640` | 5.74 | 8.14 | 40.07 | 40.81 | 5.75 | 6.73 |
 | YOLO-World v2-S | 6.59 | 7.91 | 57.73 | 58.71 | 6.61 | 7.70 |
 | YOLOE-11S-seg | 12.71 | 14.42 | 63.71 | 65.57 | 8.13 | 9.55 |
 | YOLOv8s-OIV7 | 6.13 | 7.51 | 53.72 | 54.86 | 4.87 | 5.97 |
@@ -182,11 +182,11 @@ The runtime was PyTorch 2.15.0 eager with torchvision 0.29.2, CUDA 13.2, determi
 
 ## Evaluation details
 
-- **Inputs.** Bubba uses BGR at 640 with right and bottom padding. Ultralytics uses centered RGB letterboxing at 640. OWLv2 uses the supplied 960-pixel RGB preprocessing. OpenCLIP preserves the full frame with a 224-pixel long side and centered padding in the CLIP mean color.
-- **Scoring.** Bubba multiplies objectness by the best class probability. Other detectors use their decoded class scores. Each candidate gets one target label. After padding offsets are removed, the exported code requires a center inside the frame and keeps widths and heights between 0.003 and 1.5 times the corresponding frame dimension. Boxes are clipped before class-aware NMS.
+- **Inputs.** KineDet uses BGR at 640 with right and bottom padding. Ultralytics uses centered RGB letterboxing at 640. OWLv2 uses the supplied 960-pixel RGB preprocessing. OpenCLIP preserves the full frame with a 224-pixel long side and centered padding in the CLIP mean color.
+- **Scoring.** KineDet multiplies objectness by the best class probability. Other detectors use their decoded class scores. Each candidate gets one target label. After padding offsets are removed, the exported code requires a center inside the frame and keeps widths and heights between 0.003 and 1.5 times the corresponding frame dimension. Boxes are clipped before class-aware NMS.
 - **Common limits.** Confidence ≥ 0.001, NMS IoU 0.45 and at most 24 boxes total per frame. COCOeval uses bounding boxes over all areas, 101 recall points and the standard 100-detection evaluation slot after the 24-box cap. mAP50 uses IoU 0.50. mAP50–95 averages ten IoUs from 0.50 through 0.95.
-- **Accuracy batches.** Bubba, YOLO-World, YOLOE, YOLO11s and OpenCLIP used batches of 16. OIV7 used four and OWLv2 used two. All latency measurements used one frame.
+- **Accuracy batches.** KineDet, YOLO-World, YOLOE, YOLO11s and OpenCLIP used batches of 16. OIV7 used four and OWLv2 used two. All latency measurements used one frame.
 - **Storage.** MB means 1,000,000 bytes in the original checkpoint. Parameter counts include the full unfused model. OWLv2 and OpenCLIP include their text towers. YOLO-World and YOLOE cache prompt embeddings from separate encoders of 353.98 MB and 599.76 MB, respectively. Their detector file sizes exclude these one-time encoders. YOLOE runs the published segmentation checkpoint and evaluation uses only its boxes.
-- **Privacy.** All inference ran on ls-dev with external networking disabled and read-only datasets. Only aggregate results and reproducibility metadata are included. No image-level records are published.
+- **Privacy.** All inference ran on an offline RTX 3080 Linux workstation with external networking disabled and read-only datasets. Only aggregate results and reproducibility metadata are included. No image-level records are published.
 
-**Sources.** The Bubba export identifies Apache-2.0 and uses [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX). [Ultralytics 8.4.244](https://www.ultralytics.com/license) loaded the [v8.4.0 assets](https://github.com/ultralytics/assets/releases/tag/v8.4.0), including [YOLO-World](https://docs.ultralytics.com/models/yolo-world/) and [YOLOE](https://docs.ultralytics.com/models/yoloe/). See the [Google OWLv2 model card](https://huggingface.co/google/owlv2-base-patch16-ensemble), [OpenCLIP license](https://github.com/mlfoundations/open_clip/blob/main/LICENSE) and [OpenAI CLIP license](https://github.com/openai/CLIP/blob/main/LICENSE). The accompanying `benchmark_results.json` records source URLs, hashes, package versions, prompts and full-precision metrics.
+**Sources.** The KineDet export identifies Apache-2.0 and uses [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX). [Ultralytics 8.4.244](https://www.ultralytics.com/license) loaded the [v8.4.0 assets](https://github.com/ultralytics/assets/releases/tag/v8.4.0), including [YOLO-World](https://docs.ultralytics.com/models/yolo-world/) and [YOLOE](https://docs.ultralytics.com/models/yoloe/). See the [Google OWLv2 model card](https://huggingface.co/google/owlv2-base-patch16-ensemble), [OpenCLIP license](https://github.com/mlfoundations/open_clip/blob/main/LICENSE) and [OpenAI CLIP license](https://github.com/openai/CLIP/blob/main/LICENSE). The accompanying `benchmark_results.json` records source URLs, hashes, package versions, prompts and full-precision metrics.

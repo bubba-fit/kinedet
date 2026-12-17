@@ -1,5 +1,5 @@
 {
-  "name": "Bubba real-time edge vision benchmark",
+  "name": "KineDet real-time edge vision benchmark",
   "date_local": "2026-12-16",
   "timezone": "America/Los_Angeles",
   "environment": {
@@ -21,8 +21,7 @@
     "cudnn": 92600,
     "gpu": "NVIDIA GeForce RTX 3080",
     "cpu": "AMD Ryzen 9 5950X 16-Core Processor",
-    "host": "ls-dev",
-    "kernel": "7.0.0-48-generic",
+    "host": "rtx3080-linux-workstation",
     "driver": "595.112.07",
     "gpu_memory_MiB": 10240,
     "device": "single desktop GPU and host CPU",
@@ -145,7 +144,7 @@
   },
   "protocol": {
     "data": "All three complete test splits. One full frame per input, no ROI, augmentations or tuning of thresholds. Dataset and image-order hashes matched the locked export. No images or predictions saved. Inference ran in a network namespace with loopback only.",
-    "accuracy": "CUDA FP32 on ls-dev. Deterministic cuDNN, no TF32. Native model preprocessing and scoring, shared postprocessing and metrics from export-v2/train_yolox_v2_640_cuda.py. Scores are unit fractions, including FP rates. All 8 categories have ground truth in each split.",
+    "accuracy": "CUDA FP32 on rtx3080-linux-workstation. Deterministic cuDNN, no TF32. Native model preprocessing and scoring, shared postprocessing and metrics from export-v2/train_yolox_v2_640_cuda.py. Scores are unit fractions, including FP rates. All 8 categories have ground truth in each split.",
     "preprocessing": {
       "bubba": "640 BGR 0-255, resize long edge, integer truncation and bottom/right padding 114. Locked forward and CPU decode.",
       "ultralytics": "640 RGB /255, centered square LetterBox, pad 114, no automatic stride rectangle. Offset removed before common filtering. YOLOE runs the official segmentation checkpoint with box output only for scoring.",
@@ -168,7 +167,7 @@
   },
   "models": {
     "bubba": {
-      "name": "Bubba YOLOX-Tiny",
+      "name": "KineDet kd-gym-tiny-640",
       "filename": "best.pth",
       "sha256": "201c0ba074dbcd27ce997f768cea86095d0c24a4cd5e9d58ad369f7ea65deb3b",
       "size_bytes": 20332199,
@@ -176,7 +175,7 @@
       "parameters": 5034903,
       "license": "Apache-2.0",
       "input_side": 640,
-      "source": "local export-v2/best.pth",
+      "source": "https://huggingface.co/bubba-fit/kinedet/resolve/main/kd-gym-tiny-640.pth",
       "architecture": "YOLOX-Tiny",
       "yolox_commit": "6ddff4824372906469a7fae2dc3206c7aa4bbaee",
       "model_id": "bubba-gym-det",
@@ -332,7 +331,9 @@
             "max_ms": 11.07137
           }
         }
-      }
+      },
+      "legacy_name": "Bubba YOLOX-Tiny",
+      "release_filename": "kd-gym-tiny-640.pth"
     },
     "world": {
       "name": "YOLO-World v2-S",
