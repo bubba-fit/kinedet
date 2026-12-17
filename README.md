@@ -1,6 +1,13 @@
 # KineDet (`KD`) — Open Athletic & Gym Equipment Detector
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-22c55e.svg)](LICENSE)
+[![Hugging Face](https://img.shields.io/badge/Hugging_Face-bubba--fit%2Fkinedet-ffd21e.svg)](https://huggingface.co/bubba-fit/kinedet)
+[![Release v0.1.0](https://img.shields.io/badge/Release-v0.1.0-38bdf8.svg)](https://github.com/bubba-fit/kinedet/releases/tag/v0.1.0)
+
 **Apache-2.0 real-time, on-device athletic equipment & kinematic anchor detector (`kd-gym-tiny-640` · YOLOX-Tiny 640 · 5.03M params · 20.2 MB ONNX).**
+
+- **Weights & Model Card (Hugging Face):** https://huggingface.co/bubba-fit/kinedet
+- **GitHub Release (`v0.1.0`):** https://github.com/bubba-fit/kinedet/releases/tag/v0.1.0
 
 Built by [Bubba Fit](https://github.com/bubba-fit) for private, zero-cloud movement intelligence on mobile devices (iOS Core ML + Android LiteRT/TFLite + ONNX Runtime) — starting with strength equipment today and expanding to multi-sport coaching (basketball, golf, baseball, football) tomorrow.
 
@@ -61,10 +68,11 @@ Evaluated locally on an NVIDIA RTX 3080 across **494 locked test images** (79 wi
 
 ## Quickstart (ONNX Runtime)
 
-Download `kd-gym-tiny-640.onnx` from the latest release and verify its SHA-256 against [weights/SHA256SUMS](weights/SHA256SUMS):
+Download `kd-gym-tiny-640.onnx` from [Hugging Face (`bubba-fit/kinedet`)](https://huggingface.co/bubba-fit/kinedet) or the [GitHub `v0.1.0` release](https://github.com/bubba-fit/kinedet/releases/tag/v0.1.0) and verify its SHA-256 against [weights/SHA256SUMS](weights/SHA256SUMS):
 
 ```bash
-pip install onnxruntime opencv-python-headless numpy
+pip install huggingface_hub onnxruntime opencv-python-headless numpy
+hf download bubba-fit/kinedet kd-gym-tiny-640.onnx --local-dir .
 python scripts/infer_onnx.py kd-gym-tiny-640.onnx photo.jpg --conf 0.45 --save annotated.jpg
 ```
 
